@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skincare Compatibility Prediction</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFB6D9 0%, #FFC0E0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header-icon {
+            font-size: 50px;
+            color: #87CEEB;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+        .form-group:nth-child(4) { animation-delay: 0.4s; }
+        .form-group:nth-child(5) { animation-delay: 0.5s; }
+        .form-group:nth-child(6) { animation-delay: 0.6s; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #333;
+            background: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FF6B9D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 20px;
+            padding-right: 40px;
+        }
+
+        select:hover {
+            border-color: #FF6B9D;
+            box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.1);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #FF6B9D;
+            box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.2);
+        }
+
+        select option {
+            padding: 10px;
+            background: #fff;
+            color: #333;
+        }
+
+        .btn-predict {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: linear-gradient(135deg, #FF6B9D 0%, #FF1493 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.3);
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(255, 107, 157, 0.4);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        .btn-predict:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            text-align: center;
+            display: none;
+            animation: slideDown 0.4s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #result.success {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            display: block;
+        }
+
+        #result.error {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            display: block;
+        }
+
+        #result.warning {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #333;
+            display: block;
+        }
+
+        .result-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .result-value {
+            font-size: 28px;
+            margin: 10px 0;
+        }
+
+        .result-text {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .header-icon {
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <i class="fas fa-spa header-icon"></i>
+        <h1>Skincare Match</h1>
+        <p>Temukan Kompatibilitas Skincare Anda dengan AI</p>
+    </div>
+
+    <form id="form">
+
+    <form id="form">
+        <div class="form-group">
+            <label for="brand"><i class="fas fa-tag"></i> Brand</label>
+            <select id="brand" required>
+                <option value="">-- Pilih Brand --</option>
+                <option value="Avoskin">Avoskin</option>
+                <option value="COSRX">COSRX</option>
+                <option value="Dear Me Beauty">Dear Me Beauty</option>
+                <option value="Emina">Emina</option>
+                <option value="Scarlett">Scarlett</option>
+                <option value="Sensatia Botanicals">Sensatia Botanicals</option>
+                <option value="Skintific">Skintific</option>
+                <option value="Somethinc">Somethinc</option>
+                <option value="The Ordinary">The Ordinary</option>
+                <option value="Wardah">Wardah</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="jenis_produk"><i class="fas fa-bottles"></i> Jenis Produk</label>
+            <select id="jenis_produk" required>
+                <option value="">-- Pilih Jenis Produk --</option>
+                <option value="Cleanser">Cleanser</option>
+                <option value="Cream">Cream</option>
+                <option value="Essence">Essence</option>
+                <option value="Gel">Gel</option>
+                <option value="Moisturizer">Moisturizer</option>
+                <option value="Serum">Serum</option>
+                <option value="Sunscreen">Sunscreen</option>
+                <option value="Toner">Toner</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="untuk_kulit"><i class="fas fa-face-smile"></i> Tipe Kulit</label>
+            <select id="untuk_kulit" required>
+                <option value="">-- Pilih Tipe Kulit --</option>
+                <option value="Berminyak">Berminyak</option>
+                <option value="Kering">Kering</option>
+                <option value="Kombinasi">Kombinasi</option>
+                <option value="Normal">Normal</option>
+                <option value="Sensitif">Sensitif</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="masalah_kulit"><i class="fas fa-triangle-exclamation"></i> Masalah Kulit</label>
+            <select id="masalah_kulit" required>
+                <option value="">-- Pilih Masalah Kulit --</option>
+                <option value="Bekas jerawat">Bekas jerawat</option>
+                <option value="Dehidrasi">Dehidrasi</option>
+                <option value="Flek hitam">Flek hitam</option>
+                <option value="Iritasi">Iritasi</option>
+                <option value="Jerawat">Jerawat</option>
+                <option value="Kusam">Kusam</option>
+                <option value="Penuaan">Penuaan</option>
+                <option value="Pori besar">Pori besar</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="tipe_bahan_aktif"><i class="fas fa-flask"></i> Tipe Bahan Aktif</label>
+            <select id="tipe_bahan_aktif" required>
+                <option value="">-- Pilih Tipe Bahan Aktif --</option>
+                <option value="Bakuchiol">Bakuchiol</option>
+                <option value="Ceramide">Ceramide</option>
+                <option value="Hyaluronic Acid">Hyaluronic Acid</option>
+                <option value="Niacinamide">Niacinamide</option>
+                <option value="Retinol">Retinol</option>
+                <option value="Salicylic Acid">Salicylic Acid</option>
+                <option value="Tea Tree">Tea Tree</option>
+                <option value="Vitamin C">Vitamin C</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="tahun_rilis"><i class="fas fa-calendar"></i> Tahun Rilis</label>
+            <select id="tahun_rilis" required>
+                <option value="">-- Pilih Tahun Rilis --</option>
+                <option value="2018">2018</option>
+                <option value="2019">2019</option>
+                <option value="2020">2020</option>
+                <option value="2021">2021</option>
+                <option value="2022">2022</option>
+                <option value="2023">2023</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-predict">
+            <i class="fas fa-sparkles"></i> Prediksi Kompatibilitas
+        </button>
+    </form>
+
+    <div id="result"></div>
+</div>
+
+<script>
+document.getElementById("form").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const data = {
+        brand: document.getElementById("brand").value,
+        jenis_produk: document.getElementById("jenis_produk").value,
+        untuk_kulit: document.getElementById("untuk_kulit").value,
+        masalah_kulit: document.getElementById("masalah_kulit").value,
+        tipe_bahan_aktif: document.getElementById("tipe_bahan_aktif").value,
+        tahun_rilis: parseInt(document.getElementById("tahun_rilis").value)
+    };
+
+    if (!data.brand || !data.jenis_produk || !data.untuk_kulit || !data.masalah_kulit || !data.tipe_bahan_aktif || !data.tahun_rilis) {
+        const resultDiv = document.getElementById("result");
+        resultDiv.className = "warning";
+        resultDiv.innerHTML = `<i class="fas fa-exclamation-circle result-icon"></i><div class="result-text">Mohon isi semua field!</div>`;
+        return;
+    }
+
+    const btn = document.querySelector('.btn-predict');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+
+    try {
+        const res = await fetch("http://localhost:8000/predict", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        const resultDiv = document.getElementById("result");
+
+        if (result.error) {
+            resultDiv.className = "error";
+            resultDiv.innerHTML = `
+                <i class="fas fa-times-circle result-icon"></i>
+                <div class="result-text">Terjadi Kesalahan</div>
+                <div style="font-size: 12px; margin-top: 8px;">${result.error}</div>
+            `;
+        } else {
+            const score = result.compatibility_score;
+            let status = "Kurang Cocok";
+            let emoji = "😟";
+
+            if (score >= 80) {
+                status = "Sangat Cocok!";
+                emoji = "😍";
+            } else if (score >= 60) {
+                status = "Cocok";
+                emoji = "😊";
+            } else if (score >= 40) {
+                status = "Cukup Cocok";
+                emoji = "🤔";
+            }
+
+            resultDiv.className = "success";
+            resultDiv.innerHTML = `
+                <i class="fas fa-heart result-icon"></i>
+                <div class="result-value">${score}%</div>
+                <div class="result-text">${status} ${emoji}</div>
+            `;
+        }
+    } catch (error) {
+        const resultDiv = document.getElementById("result");
+        resultDiv.className = "error";
+        resultDiv.innerHTML = `
+            <i class="fas fa-network-wired result-icon"></i>
+            <div class="result-text">Gagal terhubung ke server</div>
+            <div style="font-size: 12px; margin-top: 8px;">Pastikan server API berjalan di localhost:8000</div>
+        `;
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-sparkles"></i> Prediksi Kompatibilitas';
+    }
+});
+</script>
+
+</body>
+</html>
